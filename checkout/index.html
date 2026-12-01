@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Check-out – Erasmus Life Valencia</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#4f0a2f">
+<meta property="og:title" content="Check-out – book your key return"><meta property="og:description" content="Erasmus Life Valencia · student rooms"><meta property="og:image" content="https://erasmuslifevalencia.github.io/rooms/icon-512.png">
+<link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+:root{--bg:#f6f2ef;--ink:#2a1420;--muted:#6f5c64;--line:#e3d8d3;--field:#d8ccc6;--plum:#8e1f5c;--plum2:#f6e6ef;--deep:#4f0a2f;--orange:#f47a24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:linear-gradient(120deg,var(--deep) 0%,#6e1446 55%,var(--plum) 100%);color:#fff;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f9a565,#f47a24 60%,#d9620f);opacity:.22;pointer-events:none}
+header .in{max-width:560px;margin:0 auto;padding:14px 16px;display:flex;gap:12px;align-items:center;position:relative;z-index:1}
+header img{height:44px;width:auto}header h1{margin:0;font:700 21px/1.1 "Josefin Sans",Inter,sans-serif}header .sub{font-size:12px;opacity:.8;margin-top:3px}
+.lang{margin-left:auto;display:flex;gap:4px}.lang button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:6px 10px;min-height:34px;cursor:pointer;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)}.lang button.on{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+.stripe{height:4px;background:linear-gradient(90deg,#f47a24,#f9a565 40%,var(--plum))}
+.bars{max-width:560px;margin:0 auto;display:flex;gap:6px;padding:14px 20px 0}.bars i{flex:1;height:4px;border-radius:2px;background:#e3d8d3}.bars i.on{background:var(--orange)}
+main{max-width:560px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:14px}
+h2{margin:0;font:700 24px/1.2 "Josefin Sans",Inter,sans-serif;color:var(--deep)}h3{margin:4px 0 0;font:700 19px/1.2 "Josefin Sans",Inter,sans-serif;color:var(--deep)}h3 small{font:500 13px Inter,sans-serif;color:var(--muted)}
+p{margin:0}.m{color:var(--muted);font-size:14px}.s{color:var(--muted);font-size:12px}
+label{display:grid;gap:6px;font-size:13px;font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;border:1px solid var(--field);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);width:100%}select,input{height:46px}
+.btn{font:inherit;font-weight:700;font-size:16px;height:50px;border:0;border-radius:12px;background:var(--plum);color:#fff;cursor:pointer;width:100%}.btn[disabled]{opacity:.5;cursor:default}
+.ghost{font:inherit;font-weight:600;font-size:14px;min-height:44px;border:0;background:none;color:var(--plum);cursor:pointer}
+.out{font:inherit;font-weight:600;font-size:15px;height:48px;border:1px solid var(--plum);border-radius:12px;background:#fff;color:var(--plum);cursor:pointer;width:100%}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.days button{font:inherit;min-height:52px;border-radius:10px;border:1px solid var(--field);background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:4px 0;line-height:1.2}
+.days button span{font-size:10px;text-transform:uppercase;letter-spacing:.04em}.days button b{font-size:15px}
+.times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.times button{font:inherit;font-weight:600;font-size:14px;min-height:44px;border-radius:10px;border:1px solid var(--field);background:#fff;color:var(--ink);cursor:pointer}
+.days button.on,.times button.on,.two button.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.days button:disabled,.times button:disabled{background:#ede5e1;border-color:#ede5e1;color:#8f8287;cursor:default}.times button:disabled{text-decoration:line-through}
+.two{display:flex;gap:8px}.two button{flex:1;font:inherit;font-weight:600;font-size:14px;min-height:46px;border-radius:10px;border:1px solid var(--field);background:#fff;color:var(--ink);cursor:pointer}
+.warn{background:#fff1e6;border:1px solid #f9c79f;border-radius:10px;padding:10px 12px;font-size:13px;color:#6b2d06}
+.err{color:#b3261e;font-size:14px;font-weight:600}.ok{color:#1f7a45;font-weight:600}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ph div{aspect-ratio:1;border-radius:10px;background:var(--plum2) center/cover no-repeat;position:relative}
+.ph div button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:14px;border:0;background:rgba(42,20,32,.7);color:#fff;cursor:pointer}
+.ph label{aspect-ratio:1;border-radius:10px;border:1px dashed var(--plum);background:#fff;color:var(--plum);display:grid;place-items:center;cursor:pointer;font-weight:600}
+.ph input{display:none}
+.tick{width:52px;height:52px;border-radius:26px;background:var(--plum2);display:grid;place-items:center}
+ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.cf-turnstile{min-height:65px}
+a{color:var(--plum)}
+</style></head><body>
+<header><div class="in"><img src="../elv-logo.png" alt="Erasmus Life"><div><h1>Check-out</h1><div class="sub" data-t="sub">Book your key return</div></div>
+<div class="lang"><button data-l="en">EN</button><button data-l="es">ES</button></div></div></header><div class="stripe"></div>
+<div class="bars"><i></i><i></i><i></i><i></i></div>
+<main id="main"><p class="m">Loading…</p></main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbwIilV5eP7YbUDPOUUo5BVNXXhVUDSKIpZI_3bSQZbJuuhJ-P4Vn1B_L1ShnX-PJmSPqw/exec';
+const SITEKEY='0x4AAAAAAFq9sMjm174kYGTv';
+const T={
+ sub:['Book your key return','Reserva la devolución de llaves'],
+ h1:['Book the time you return your keys','Reserva la hora para devolver tus llaves'],
+ intro:['Your contract ends on <b>{end}</b>. Your keys must be back at the office by <b>{dl}</b> at the latest. A check-out outside office hours costs 50 €.','Tu contrato termina el <b>{end}</b>. Tus llaves tienen que estar en la oficina como muy tarde el <b>{dl}</b>. Un check-out fuera del horario de oficina cuesta 50 €.'],
+ flat:['Your flat','Tu piso'],pick:['Choose your flat','Elige tu piso'],
+ idn:['Passport / ID number (the one in your contract)','Número de pasaporte / DNI (el de tu contrato)'],
+ cont:['Continue','Continuar'],
+ help:['Not recognised? Write to us on WhatsApp {wa} and we book your time for you.','¿No te encontramos? Escríbenos por WhatsApp {wa} y reservamos la hora por ti.'],
+ robot:['Please complete the "I am not a robot" check.','Completa la verificación "No soy un robot".'],
+ hi:['Hi {n}','Hola {n}'],room:['Room','Habitación'],until:['contract until','contrato hasta'],
+ d1:['1. Choose a day','1. Elige un día'],d2:['2. Choose a time','2. Elige una hora'],
+ taken:['Crossed-out times are taken. You can change your time until the day before.','Las horas tachadas ya están cogidas. Puedes cambiar tu hora hasta el día anterior.'],
+ chooseT:['Please choose a time.','Elige una hora.'],
+ pbH:['Anything broken or not working?','¿Algo roto o que no funciona?'],
+ pbI:['Report it now, in your room or in the common areas, so we can fix it before the next tenant moves in.','Avísanos ahora, en tu habitación o en las zonas comunes, para que lo arreglemos antes de que llegue el próximo inquilino.'],
+ pbW:['If we find a problem after your check-out that was not reported, the repair may be charged to you according to your contract.','Si después de tu salida encontramos un problema que no nos avisaste, la reparación se te podrá cobrar según tu contrato.'],
+ no:['Nothing to report','Nada que reportar'],yes:['I have a problem','Tengo un problema'],
+ where:['Where?','¿Dónde?'],what:['What is the problem?','¿Cuál es el problema?'],
+ photos:['Photos of the problem','Fotos del problema'],opt:['(optional, up to 5)','(opcional, hasta 5)'],add:['+ Add','+ Añadir'],
+ confirm:['Confirm my check-out','Confirmar mi check-out'],send:['Send and confirm','Enviar y confirmar'],back:['Back','Atrás'],
+ desc:['Please describe the problem.','Describe el problema.'],
+ doneH:['Your check-out is booked','Tu check-out está reservado'],doneK:['Your keys are returned. Thank you!','Tus llaves están devueltas. ¡Gracias!'],
+ office:['Erasmus Life office · {o}','Oficina Erasmus Life · {o}'],
+ before:['Before you come','Antes de venir'],
+ b1:['Leave your room empty and clean','Deja tu habitación vacía y limpia'],b2:['Take out your trash','Saca tu basura'],b3:['Bring every key you received','Trae todas las llaves que recibiste'],
+ cal:['Add to my calendar','Añadir a mi calendario'],change:['Change my time','Cambiar mi hora'],report:['Report a problem','Avisar de un problema'],
+ noChange:['To change your time now, write to us on WhatsApp {wa}.','Para cambiar tu hora ahora, escríbenos por WhatsApp {wa}.'],
+ reported:['Problem reported:','Problema reportado:'],
+ keep:['Keep this page: it shows your booking. Your utilities settlement and deposit refund come after the last bills arrive (within 2 months).','Guarda esta página: muestra tu reserva. La liquidación de gastos y la devolución de la fianza llegan cuando tengamos las últimas facturas (en 2 meses como máximo).'],
+ other:['Not you? Use another passport / ID','¿No eres tú? Usa otro pasaporte / DNI'],
+ net:['Connection problem, please try again.','Problema de conexión, inténtalo de nuevo.'],
+ sending:['Sending…','Enviando…'],
+ W:[['My room','Kitchen','Bathroom','Living room','Other common area'],['Mi habitación','Cocina','Baño','Salón','Otra zona común']],
+ dow:[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']],
+ mon:[['January','February','March','April','May','June','July','August','September','October','November','December'],['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']]
+};
+let L=(()=>{try{return localStorage.getItem('elv_lang')}catch(e){}})()||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en');
+const t=(k,v)=>{let s=T[k][L==='es'?1:0];if(v)Object.keys(v).forEach(x=>{s=s.split('{'+x+'}').join(v[x])});return s};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+let S=null,STEP='id',FLATS=null,DAY='',TIME='',ISSUE=false,PH=[],ERR='',BUSY=false,WHERE=0;
+const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+function api(fn,args){return fetch(API,{method:'POST',body:JSON.stringify({action:'checkout',fn:fn,args:args})}).then(r=>{if(!r.ok)throw new Error(t('net'));return r.json()}).then(r=>{if(!r||!r.ok)throw new Error((r&&r.error)||t('net'));return r.result})}
+const dLong=d=>{const p=d.split('-'),w=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay();return T.dow[L==='es'?1:0][w]+' '+(+p[2])+' '+T.mon[L==='es'?1:0][+p[1]-1]};
+const dShort=d=>{const p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]};
+function bars(){const n={id:0,slot:1,issue:2,done:3}[STEP];document.querySelectorAll('.bars i').forEach((b,i)=>b.classList.toggle('on',i<=n))}
+function setLang(l){L=l;store('elv_lang',l);document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));$('main')&&draw();document.querySelector('[data-t=sub]').textContent=t('sub')}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+
+function draw(){bars();const m=$('main');const err=ERR?'<p class="err">'+esc(ERR)+'</p>':'';
+ if(STEP==='id'){
+  m.innerHTML='<h2>'+t('h1')+'</h2><p class="m">'+t('intro',{end:'30/01/2027',dl:L==='es'?'sábado 30/01 a las 12:00':'Saturday 30/01, 12:00'})+'</p>'+
+  '<label>'+t('flat')+'<select id="fl"><option value="">'+t('pick')+'</option>'+(FLATS||[]).map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join('')+'</select></label>'+
+  '<label>'+t('idn')+'<input id="idn" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>'+
+  '<div id="ts" class="cf-turnstile"></div>'+err+'<button class="btn" id="go">'+t('cont')+'</button>'+
+  '<p class="s">'+t('help',{wa:'<a href="https://wa.me/34695014894" target="_blank">+34 695 01 48 94</a>'})+'</p>';
+  if(window.turnstile){try{turnstile.render('#ts',{sitekey:SITEKEY,language:L,theme:'light',size:'flexible'})}catch(e){}}else{window.onTsLoad=()=>{};const iv=setInterval(()=>{if(window.turnstile&&$('ts')&&!$('ts').children.length){clearInterval(iv);try{turnstile.render('#ts',{sitekey:SITEKEY,language:L,theme:'light',size:'flexible'})}catch(e){}}},300)}
+  $('fl').value=FLV;$('idn').value=IDV;$('fl').onchange=()=>{FLV=$('fl').value};$('idn').oninput=()=>{IDV=$('idn').value};
+  $('go').onclick=async()=>{const fl=FLV=$('fl').value,id=(IDV=$('idn').value).trim();ERR='';
+   if(!fl||!id){ERR=!fl?t('pick'):t('idn');return draw()}
+   let tk='';try{tk=window.turnstile?turnstile.getResponse():''}catch(e){}
+   if(!tk){const p=$('go').previousElementSibling;if(!p||!p.classList.contains('err'))$('go').insertAdjacentHTML('beforebegin','<p class="err">'+t('robot')+'</p>');return}
+   $('go').disabled=true;$('go').textContent=t('sending');
+   try{S=await api('coIdentify',[fl,id,tk]);store('elv_co',S.token);afterSession()}catch(e){ERR=e.message;draw()}};
+  return}
+ const a=S.appt;
+ const head='<div class="card"><b style="color:var(--deep)">'+t('hi',{n:esc(S.firstName)})+'</b><div class="m">'+esc(S.flatName)+' · '+t('room')+' '+esc(S.room)+' · '+t('until')+' '+dShort(S.endDate)+'</div></div>';
+ if(STEP==='slot'){
+  if(!DAY||!S.days.some(d=>d.date===DAY&&!dayOff(d)))DAY=(a&&a.date)||((S.days.find(d=>!dayOff(d))||{}).date)||'';
+  const day=S.days.find(d=>d.date===DAY);
+  m.innerHTML=head+'<h3>'+t('d1')+'</h3><div class="days">'+S.days.map(d=>'<button data-d="'+d.date+'" class="'+(d.date===DAY?'on':'')+'"'+(dayOff(d)?' disabled':'')+'><span>'+T.dow[L==='es'?1:0][d.dow]+'</span><b>'+(+d.date.slice(8))+'</b></button>').join('')+'</div>'+
+  '<h3>'+t('d2')+' <small>· '+(DAY?dLong(DAY):'')+'</small></h3><div class="times">'+(day?day.times.map(x=>{const cap=x.cap>1;return '<button data-t="'+x.time+'" class="'+(x.time===TIME?'on':'')+'"'+(x.left<1||x.past?' disabled':'')+'>'+x.time+(cap?' · '+x.left:'')+'</button>'}).join(''):'')+'</div>'+
+  '<p class="s">'+t('taken')+'</p>'+err+'<button class="btn" id="go"'+(TIME?'':' disabled')+'>'+t('cont')+'</button>'+(a?'<button class="ghost" id="bk">'+t('back')+'</button>':'');
+  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{DAY=b.dataset.d;TIME='';ERR='';draw()});
+  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TIME=b.dataset.t;ERR='';draw()});
+  if($('bk'))$('bk').onclick=()=>{STEP='done';ERR='';draw()};
+  $('go').onclick=async()=>{if(!TIME){ERR=t('chooseT');return draw()}$('go').disabled=true;$('go').textContent=t('sending');
+   try{S=await api('coBook',[S.token,DAY,TIME]);ERR='';STEP=S.appt&&S.appt.issue?'done':'issue';draw()}catch(e){ERR=e.message;try{S=await api('coSession',[S.token])}catch(x){}TIME='';draw()}};
+  return}
+ if(STEP==='issue'){
+  m.innerHTML='<h2>'+t('pbH')+'</h2><p class="m">'+t('pbI')+'</p><div class="warn">'+t('pbW')+'</div>'+
+  '<div class="two"><button id="no" class="'+(ISSUE?'':'on')+'">'+t('no')+'</button><button id="yes" class="'+(ISSUE?'on':'')+'">'+t('yes')+'</button></div>'+
+  (ISSUE?'<label>'+t('where')+'<select id="wh">'+T.W[L==='es'?1:0].map((w,i)=>'<option value="'+i+'"'+(i===WHERE?' selected':'')+'>'+w+'</option>').join('')+'</select></label>'+
+   '<label>'+t('what')+'<textarea id="tx" rows="4"></textarea></label><div style="font-size:13px;font-weight:600">'+t('photos')+' <span class="s" style="font-weight:400">'+t('opt')+'</span></div>'+
+   '<div class="ph">'+PH.map((p,i)=>'<div style="background-image:url('+p.dataUrl+')"><button data-x="'+i+'" aria-label="remove">✕</button></div>').join('')+(PH.length<5?'<label>'+t('add')+'<input type="file" id="pf" accept="image/*" multiple></label>':'')+'</div>':'')+
+  err+'<button class="btn" id="go">'+(ISSUE?t('send'):t('confirm'))+'</button><button class="ghost" id="bk">'+t('back')+'</button>';
+  const keep=()=>{if($('tx'))TX=$('tx').value;if($('wh'))WHERE=+$('wh').value};if($('tx'))$('tx').value=TX;
+  $('no').onclick=()=>{keep();ISSUE=false;ERR='';draw()};$('yes').onclick=()=>{ISSUE=true;ERR='';draw()};
+  $('bk').onclick=()=>{keep();STEP='slot';ERR='';draw()};
+  m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{keep();PH.splice(+b.dataset.x,1);draw()});
+  if($('pf'))$('pf').onchange=async e=>{keep();const fs=[...e.target.files].slice(0,5-PH.length);for(const f of fs){try{PH.push({name:f.name,dataUrl:await shrink(f)})}catch(x){}}draw()};
+  $('go').onclick=async()=>{keep();if(!ISSUE){STEP='done';ERR='';return draw()}
+   if(!TX.trim()){ERR=t('desc');return draw()}$('go').disabled=true;$('go').textContent=t('sending');
+   try{S=await api('coReport',[S.token,T.W[0][WHERE],TX.trim(),PH]);PH=[];TX='';ISSUE=false;ERR='';STEP='done';draw()}catch(e){ERR=e.message;draw()}};
+  return}
+ // done
+ const done=a&&a.status==='DONE';
+ m.innerHTML='<div class="tick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8e1f5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>'+
+ '<h2>'+(done?t('doneK'):t('doneH'))+'</h2>'+head+
+ (a&&!done?'<div class="card" style="font-size:16px"><b>'+dLong(a.date)+' · '+esc(a.time)+'</b><div class="m">'+t('office',{o:esc(S.office)})+'</div></div>'+
+  '<div><b>'+t('before')+'</b><ul><li>'+t('b1')+'</li><li>'+t('b2')+'</li><li>'+t('b3')+'</li></ul></div>'+
+  (a.issue?'<div class="card"><b>'+t('reported')+'</b><div class="m" style="white-space:pre-wrap">'+esc(a.issue.replace(/^\[[^\]]*\]\s*/gm,''))+'</div></div>':'')+
+  '<button class="out" id="ics">'+t('cal')+'</button>'+
+  (a.canChange?'<button class="ghost" id="chg">'+t('change')+'</button>':'<p class="s">'+t('noChange',{wa:'+34 695 01 48 94'})+'</p>')+
+  '<button class="ghost" id="rep">'+t('report')+'</button>':'')+
+ '<p class="s">'+t('keep')+'</p><button class="ghost" id="oth" style="font-size:12px">'+t('other')+'</button>';
+ if($('chg'))$('chg').onclick=()=>{STEP='slot';DAY=a.date;TIME='';draw()};
+ if($('rep'))$('rep').onclick=()=>{STEP='issue';ISSUE=true;draw()};
+ if($('ics'))$('ics').onclick=()=>ics(a);
+ $('oth').onclick=()=>{store('elv_co',null);S=null;STEP='id';ERR='';IDV='';loadFlats()};
+}
+let TX='',FLV='',IDV='';
+function dayOff(d){return !d.times.some(x=>x.left>0&&!x.past)}
+function afterSession(){ERR='';const a=S.appt;STEP=a?'done':'slot';TIME='';DAY=a?a.date:'';draw()}
+function shrink(file){return new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.8))};img.onerror=ko;img.src=u})}
+function ics(a){const d=a.date.replace(/-/g,''),h=a.time.replace(':',''),e=String(+a.time.slice(0,2)*60+(+a.time.slice(3))+15);const hh=('0'+Math.floor(e/60)).slice(-2)+('0'+e%60).slice(-2);
+ const s=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Erasmus Life Valencia//Checkout//EN','BEGIN:VEVENT','UID:co-'+d+h+'-'+Math.random().toString(36).slice(2)+'@erasmuslife','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+ 'DTSTART;TZID=Europe/Madrid:'+d+'T'+h+'00','DTEND;TZID=Europe/Madrid:'+d+'T'+hh+'00','SUMMARY:Check-out – return your keys (Erasmus Life)','LOCATION:'+S.office.replace(/,/g,'\\,'),'DESCRIPTION:Bring every key. Room empty and clean.','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const b=new Blob([s],{type:'text/calendar'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='checkout-erasmus-life.ics';document.body.appendChild(l);l.click();l.remove()}
+async function loadFlats(){draw();try{FLATS=await api('coFlats',[])}catch(e){ERR=e.message}draw()}
+(async()=>{setLang(L);const tk=(()=>{try{return localStorage.getItem('elv_co')}catch(e){}})();
+ if(tk){try{S=await api('coSession',[tk]);return afterSession()}catch(e){store('elv_co',null)}}
+ STEP='id';loadFlats()})();
+</script></body></html>

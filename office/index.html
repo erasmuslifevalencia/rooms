@@ -86,6 +86,8 @@ nav{padding-top:14px}nav button.on{background:var(--plum);color:#fff}
 .wapb{padding:12px 14px;display:grid;gap:10px}
 .wago{font:inherit;font-weight:700;font-size:13px;border-radius:9px;padding:8px 14px;cursor:pointer;border:1px solid #128c4a;background:#128c4a;color:#fff;display:inline-flex;gap:6px;align-items:center}.wago svg{width:14px;height:14px;fill:#fff}.wago[disabled]{opacity:.5}
 .watxt{max-width:none;background:#eefaf1;border-color:#dff3e5}
+.co-tbl td.w{white-space:normal;min-width:180px}.co-day{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.co-day button{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 8px;cursor:pointer;color:var(--ink)}.co-day button.on{background:var(--plum);border-color:var(--plum);color:#fff}.co-day button i{font-style:normal;opacity:.7;margin-left:3px}
+.co-h{font:700 18px/1.2 "Josefin Sans",Inter,sans-serif;color:var(--deep);margin:18px 0 8px}.co-ph{display:inline-block;margin-right:6px;font-size:12px;font-weight:600;color:var(--plum)}
 @media(max-width:640px){.kgrid{grid-template-columns:1fr 1fr}header.top img{height:40px}header.top .ht{font-size:19px}header.top .u{margin-left:0}}
 </style><script>
 /* ---- GitHub copy: token + google.script.run shim ---- */
@@ -136,7 +138,7 @@ const ACT={REQUEST:[['accept','Accept · send contract','p'],['reserve','Hold (n
 const HELP={accept:'The contract is generated and e-mailed to the student.',reject:'The student gets a polite e-mail. Optional: write a personal message in the box, it is added to the e-mail.',reserve:'The room is blocked, no e-mail is sent.',
  signed:'The IBAN e-mail is sent to the student.',paid:'The tenant is created in the Tenants tab. Booking confirmed.',cancel:'The room becomes free again (if the tenant was already created, it is deactivated in the Tenants tab). No e-mail to the student.'};
 function tabs(){const n=D.bookings.filter(isTodo).length;
- $('tabs').innerHTML=[['todo','To do',n],['new','New booking'],['extend','Extend / change room'],['block','Block rooms'],['all','All bookings'],['grid','Occupancy']].map(([k,t,c])=>'<button class="'+(TAB===k?'on':'')+'" data-t="'+k+'">'+t+(c?'<span class="n">'+c+'</span>':'')+'</button>').join('');
+ $('tabs').innerHTML=[['todo','To do',n],['new','New booking'],['extend','Extend / change room'],['block','Block rooms'],['all','All bookings'],['grid','Occupancy'],['checkout','Check-outs',CO?CO.leaving.filter(x=>!x.appt).length:0]].map(([k,t,c])=>'<button class="'+(TAB===k?'on':'')+'" data-t="'+k+'">'+t+(c?'<span class="n">'+c+'</span>':'')+'</button>').join('');
  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;CONV=null;render()});
  $('sum').textContent=n+' to do';}
 const OPEN_ST=['REQUEST','ACCEPTED','CONTRACT SENT','SIGNED'];
@@ -275,7 +277,7 @@ function bindCards(){bindRb();bindWa();document.querySelectorAll('[data-cv]').fo
   try{const r=await call('officeAction',x.dataset.id,x.dataset.a,msg);if(r.ok!==false){WA_NEW=x.dataset.id}toast(r.status+' · '+(r.note||'').replace(/^\[[^\]]*\]\s*/,''),!r.ok||/ERROR|Not possible|No IBAN|missing|incomplete|choose/i.test(r.note||''))}
   catch(e){toast(e,true)}await load();if(x.dataset.a==='accept'){const nb=D.bookings.find(y=>y.id===x.dataset.id);if(nb&&['ACCEPTED','CONTRACT SENT'].includes(nb.status)){const d=dupsOf(nb).filter(y=>y.status==='REQUEST');if(d.length){DUPASK={id:nb.id,name:nb.name,others:d.map(y=>y.id),labels:d.map(y=>flatName(y.flatId)+' R'+y.room)};render()}}}if(WA_NEW&&WA_NEW===x.dataset.id){const nb=D.bookings.find(y=>y.id===WA_NEW);if(nb&&waAuto(nb))waOpen(WA_NEW)}})}
 function render(){tabs();const m=$('main');
- setStaff();if(TAB==='new')return renderNew();if(TAB==='extend')return renderExtend();if(TAB==='grid')return renderGrid();if(TAB==='block')return renderBlock();
+ setStaff();if(TAB==='new')return renderNew();if(TAB==='extend')return renderExtend();if(TAB==='grid')return renderGrid();if(TAB==='block')return renderBlock();if(TAB==='checkout')return renderCheckouts();
  let list=D.bookings;if(TAB==='todo')list=list.filter(b=>isTodo(b)||(b.id===WA_NEW&&waAuto(b)));
  const q=Q.toLowerCase();if(q)list=list.filter(b=>(b.name+' '+b.email+' '+b.id+' '+flatName(b.flatId)+' '+b.status+' '+(b.rentedBy||'')).toLowerCase().includes(q));
  if(TAB==='all'&&SF){const blk=b=>b.status==='RESERVED'&&/^Office block|^idealista/i.test(b.source||'');
@@ -435,5 +437,60 @@ async function create(mode){const f={flatId:$('nf').value,room:$('nr').value,fro
  try{const r=await call('officeCreate',f,mode);const bad=/ERROR|Not possible|No IBAN|missing|incomplete|choose/i.test(r.note||'');
   toast(r.status+' · '+(r.note||'').replace(/^\[[^\]]*\]\s*/,''),bad);await load();TAB=bad?'all':'todo';render()}
  catch(e){toast(e,true);bs.forEach(b=>b.disabled=false)}}
-$('rf').onclick=refreshAll;load();setInterval(()=>{const a=document.activeElement;if(TAB!=='new'&&TAB!=='block'&&TAB!=='extend'&&!(a&&a.classList&&a.classList.contains('rbi'))&&!(a&&a.tagName==='TEXTAREA'))load()},120000);
+/* ---------- Check-outs tab (server: Checkout.gs) ---------- */
+let CO=null,CODAY='',COF='all',COLOAD=false;
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const mlab=m=>['January','February','March','April','May','June','July','August','September','October','November','December'][+m.slice(5,7)-1]+' '+m.slice(0,4);
+const dlab=d=>{const p=d.split('-');return DOW[new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()]+' '+p[2]+'/'+p[1]};
+async function coLoad(){COLOAD=true;try{CO=await call('officeCheckouts')}catch(e){toast(e,true)}COLOAD=false;if(TAB==='checkout')render()}
+function coWa(x){const first=String(x.name||'').split(/s+/)[0]||'';const num=String(x.phone||'').replace(/[^0-9]/g,'');
+ const t='Hi '+first+'! Your contract at '+x.flatName+' ends on 30/01. Please book the time you return your keys at the office (before '+CO.cfg.deadline+'): '+CO.pageUrl+'\n\nHola '+first+', tu contrato en '+x.flatName+' termina el 30/01. Reserva la hora para devolver las llaves en la oficina (antes del sábado 30/01 a las 12:00): '+CO.pageUrl+'\n\nErasmus Life Valencia';
+ return num.length>=8?'https://wa.me/'+num+'?text='+encodeURIComponent(t):''}
+function renderCheckouts(){const m=$('main');if(!CO){m.innerHTML='<p class="empty">Loading check-outs…</p>';if(!COLOAD)coLoad();return}
+ const L=CO.leaving,booked=L.filter(x=>x.appt),done=L.filter(x=>x.appt&&x.appt.status==='DONE'),open=L.filter(x=>x.appt&&x.appt.issue&&x.appt.issueStatus==='OPEN');
+ const by={};L.forEach(x=>{(by[x.flatId]=by[x.flatId]||[]).push(x)});
+ let rows=Object.keys(by).map(id=>{const xs=by[id],st=CO.staying.filter(y=>y.flatId===id),ar=CO.arriving.filter(y=>y.flatId===id);
+  const bk=xs.filter(x=>x.appt),last=bk.length===xs.length?bk.map(x=>x.appt.date+' '+x.appt.time).sort().pop():'';
+  const relet=xs.filter(x=>ar.some(a=>a.room===x.room)).map(x=>'R'+x.room);
+  return {id,name:(CO.flats[id]||{}).name||id,order:(CO.flats[id]||{}).order||0,out:xs.length,bk:bk.length,keys:xs.filter(x=>x.appt&&x.appt.status==='DONE').length,stay:st.length,stayRooms:st.map(y=>'R'+y.room),ar:ar.length,relet,last,
+   rooms:xs.map(x=>'R'+x.room)}});
+ if(COF==='full')rows=rows.filter(r=>!r.stay);if(COF==='partial')rows=rows.filter(r=>r.stay);
+ rows.sort((a,b)=>(a.last||'9')<(b.last||'9')?-1:(a.last||'9')>(b.last||'9')?1:a.order-b.order);
+ const days=[...new Set(CO.slots.map(s=>s[0]))];if(!CODAY)CODAY=days.includes(CO.today)?CO.today:(days.find(d=>d>=CO.today)||days[0]||CO.today);
+ const dayList=booked.filter(x=>x.appt.date===CODAY).sort((a,b)=>a.appt.time<b.appt.time?-1:1);
+ const cnt=d=>booked.filter(x=>x.appt.date===d).length;
+ const none=L.filter(x=>!x.appt).sort((a,b)=>a.flatName.localeCompare(b.flatName)||a.room-b.room);
+ const slotOpts=d=>CO.slots.filter(s=>s[0]===d).map(s=>'<option value="'+s[1]+'">'+s[1]+' · '+Math.max(0,s[2]-s[3])+' free</option>').join('');
+ const dayOpts=days.map(d=>'<option value="'+d+'">'+dlab(d)+'</option>').join('');
+ m.innerHTML='<div class="kgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'+
+  [['Leaving',L.length],['Slot booked',booked.length],['No slot yet',L.length-booked.length],['Keys returned',done.length],['Problems to check',open.length]].map(([l,v])=>'<div class="k"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>').join('')+'</div>'+
+  '<div class="tools">'+[['all','All flats'],['full','Fully free'],['partial','Partly free']].map(([k,t])=>'<button class="a'+(COF===k?' p':'')+'" data-cof="'+k+'">'+t+'</button>').join('')+'<button class="a" id="coref">↻ Reload</button><span class="meta">Contracts ending '+esc(mlab(CO.cfg.lastMonth))+' · student page: <a href="'+esc(CO.pageUrl)+'" target="_blank">'+esc(CO.pageUrl.replace('https://',''))+'</a></span></div>'+
+  '<div class="grid"><table class="co-tbl"><thead><tr><th>Flat</th><th>Leaving</th><th>Staying</th><th>Slots / keys</th><th>Leaving rooms free on</th><th>Whole flat</th><th>Arrivals '+esc(mlab(CO.cfg.next))+'</th><th>Cleaning</th></tr></thead><tbody>'+
+  rows.map(r=>{const whole=r.stay?['Partly free','CONTRACT']:r.bk<r.out?['Pending','']:['Fully free','CONFIRMED'];
+   return '<tr><td class="fl">'+esc(r.name)+'</td><td>'+r.out+' <span class="meta" style="display:inline">('+r.rooms.join(', ')+')</span></td><td>'+(r.stay?r.stay+' until Jun <span class="meta" style="display:inline">('+r.stayRooms.join(', ')+')</span>':'—')+'</td><td>'+r.bk+' / '+r.keys+'</td>'+
+   '<td style="font-weight:600;color:'+(r.last?'var(--ink)':'var(--warn)')+'">'+(r.last?dlab(r.last.slice(0,10))+' · '+r.last.slice(11):'incomplete')+'</td><td><span class="st '+whole[1]+'">'+whole[0]+'</span></td><td>'+(r.ar||'—')+'</td>'+
+   '<td class="w"><span class="st '+(r.relet.length?'REQUEST':'')+'">'+(r.relet.length?'Priority 1':'Normal')+'</span> '+(r.stay?'Rooms '+r.rooms.join(', ')+' + common':'Whole flat')+(r.relet.length?' · re-let: '+r.relet.join(', '):'')+'</td></tr>'}).join('')+
+  '</tbody></table></div><p class="meta" style="margin:6px 0 0">“Leaving rooms free on” = last key return booked in the flat (“incomplete” until every leaving tenant has a slot). Flats with tenants staying are only partly free: clean the leaving rooms + common areas. Priority 1 = a leaving room is re-let from '+esc(mlab(CO.cfg.next))+'.</p>'+
+  '<div class="co-h">Key returns</div><div class="co-day">'+days.map(d=>'<button data-cod="'+d+'" class="'+(d===CODAY?'on':'')+'">'+dlab(d)+(cnt(d)?'<i>'+cnt(d)+'</i>':'')+'</button>').join('')+'</div>'+
+  (dayList.length?dayList.map(x=>{const a=x.appt,ok=a.status==='DONE';return '<div class="card"><div><div class="top"><b class="nm">'+esc(a.time)+' · '+esc(x.name)+'</b>'+(ok?'<span class="st CONFIRMED">KEYS RETURNED</span>':'')+(a.issue?'<span class="st REQUEST">PROBLEM REPORTED</span>':'')+'</div><div class="meta"><span>'+esc(x.flatName)+' · R'+esc(x.room)+'</span>'+(ok?'<span>by '+esc(a.keysBy)+' · '+esc(a.keysAt)+'</span>':'<span>booked by '+esc(a.bookedBy)+'</span>')+'</div></div>'+
+   '<div class="acts"><button class="a'+(ok?'':' g')+'" data-cok="'+esc(x.tenantId)+'" data-v="'+(ok?0:1)+'">'+(ok?'Undo':'Keys returned')+'</button></div></div>'}).join(''):'<p class="empty">No key return booked on '+dlab(CODAY)+'.</p>')+
+  '<div class="co-h">Problems reported by students</div>'+
+  (L.filter(x=>x.appt&&x.appt.issue).length?L.filter(x=>x.appt&&x.appt.issue).sort((a,b)=>(a.appt.issueStatus==='OPEN'?0:1)-(b.appt.issueStatus==='OPEN'?0:1)).map(x=>{const a=x.appt,o=a.issueStatus==='OPEN';
+   return '<div class="card" style="'+(o?'':'opacity:.6')+'"><div><div class="top"><b class="nm">'+esc(x.name)+'</b><span class="st '+(o?'REQUEST':'CONFIRMED')+'">'+(o?'TO CHECK':a.issueStatus==='INCIDENT'?'INCIDENT CREATED':'SEEN')+'</span></div><div class="meta"><span>'+esc(x.flatName)+' · R'+esc(x.room)+'</span><span>key return '+dlab(a.date)+' '+esc(a.time)+'</span></div>'+
+   '<div style="white-space:pre-wrap;margin-top:4px">'+esc(a.issue.replace(/^\[[^\]]*\]\s*/gm,''))+'</div>'+(a.photos.length?'<div style="margin-top:4px">'+a.photos.map((u,i)=>'<a class="co-ph" href="'+esc(u)+'" target="_blank">Photo '+(i+1)+'</a>').join('')+'</div>':'')+'</div>'+
+   (o?'<div class="acts"><button class="a p" data-coi="'+esc(a.id)+'" data-act="incident">Create incident</button><button class="a" data-coi="'+esc(a.id)+'" data-act="seen">Seen, nothing to do</button></div>':'<div></div>')+'</div>'}).join(''):'<p class="empty">Nothing reported.</p>')+
+  '<div class="co-h">No slot yet · to remind ('+none.length+')</div>'+
+  (none.length?none.map(x=>{const wa=coWa(x);return '<div class="card"><div><div class="top"><b class="nm">'+esc(x.name)+'</b>'+(x.noId?'<span class="st REJECTED">NO ID NUMBER: cannot use the page</span>':'')+'</div><div class="meta"><span>'+esc(x.flatName)+' · R'+esc(x.room)+'</span><span>'+esc(x.phone||'no phone')+'</span></div>'+
+   '<div class="rb"><select data-cbd="'+esc(x.tenantId)+'">'+dayOpts+'</select><select data-cbt="'+esc(x.tenantId)+'"></select><button class="a" data-cob="'+esc(x.tenantId)+'">Book for the student</button></div></div>'+
+   '<div class="acts">'+(wa?'<a class="wab" href="'+esc(wa)+'" target="_blank"><span class="waic">'+WA_ICON+'</span>Reminder</a>':'')+'<button class="a" data-cok="'+esc(x.tenantId)+'" data-v="1">Keys returned</button></div></div>'}).join(''):'<p class="empty">Everyone has a slot.</p>');
+ m.querySelectorAll('[data-cof]').forEach(b=>b.onclick=()=>{COF=b.dataset.cof;render()});
+ m.querySelectorAll('[data-cod]').forEach(b=>b.onclick=()=>{CODAY=b.dataset.cod;render()});
+ $('coref').onclick=()=>{CO=null;render()};
+ const fillT=id=>{const d=m.querySelector('[data-cbd="'+id+'"]'),t=m.querySelector('[data-cbt="'+id+'"]');if(d&&t)t.innerHTML=slotOpts(d.value)};
+ m.querySelectorAll('[data-cbd]').forEach(d=>{const id=d.dataset.cbd;if(days.includes(CODAY))d.value=CODAY;fillT(id);d.onchange=()=>fillT(id)});
+ const run=async(b,fn,...a)=>{b.disabled=true;try{CO=await call(fn,...a);toast('Saved ✓')}catch(e){toast(e,true)}render()};
+ m.querySelectorAll('[data-cob]').forEach(b=>b.onclick=()=>{const id=b.dataset.cob;run(b,'officeCheckoutBook',id,m.querySelector('[data-cbd="'+id+'"]').value,m.querySelector('[data-cbt="'+id+'"]').value)});
+ m.querySelectorAll('[data-cok]').forEach(b=>b.onclick=()=>run(b,'officeCheckoutKeys',b.dataset.cok,b.dataset.v==='1'));
+ m.querySelectorAll('[data-coi]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='incident'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? Click again';return}run(b,'officeCheckoutIssue',b.dataset.coi,b.dataset.act)});}
+$('rf').onclick=refreshAll;load();setInterval(()=>{const a=document.activeElement;if(TAB!=='new'&&TAB!=='block'&&TAB!=='extend'&&TAB!=='checkout'&&!(a&&a.classList&&a.classList.contains('rbi'))&&!(a&&a.tagName==='TEXTAREA'))load()},120000);
 </script></body></html>
