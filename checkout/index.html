@@ -79,7 +79,6 @@ const T={
  noChange:['To change your time now, write to us on WhatsApp {wa}.','Para cambiar tu hora ahora, escríbenos por WhatsApp {wa}.'],
  reported:['Problems reported:','Problemas reportados:'],prob:['Problem','Problema'],remove:['Remove','Quitar'],more:['+ Add another problem','+ Añadir otro problema'],
  keep:['Keep this link: it shows your booking.','Guarda este enlace: muestra tu reserva.'],
- depo:['<b>Your deposit:</b> within 2 months after you leave (once the last utility bills arrive), your utilities settlement with all the bills (PDF) and your deposit refund will be on <b>this same page</b>: open this link and enter your passport / ID number. You will give us your bank details here. We will tell you on WhatsApp when it is ready.','<b>Tu fianza:</b> en los 2 meses siguientes a tu salida (cuando lleguen las últimas facturas), la liquidación de gastos con todas las facturas (PDF) y la devolución de tu fianza estarán en <b>esta misma página</b>: abre este enlace y escribe tu número de pasaporte / DNI. Aquí nos darás tus datos bancarios. Te avisaremos por WhatsApp cuando esté lista.'],
  other:['Not you? Use another passport / ID','¿No eres tú? Usa otro pasaporte / DNI'],
  net:['Connection problem, please try again.','Problema de conexión, inténtalo de nuevo.'],
  sending:['Sending…','Enviando…'],
@@ -164,7 +163,7 @@ function draw(){bars();const m=$('main');const err=ERR?'<p class="err">'+esc(ERR
   '<button class="out" id="ics">'+t('cal')+'</button>'+
   (a.canChange?'<button class="ghost" id="chg">'+t('change')+'</button>':'<p class="s">'+t('noChange',{wa:'+34 695 01 48 94'})+'</p>')+
   '<button class="ghost" id="rep">'+t('report')+'</button>':'')+
- '<div class="card" style="font-size:14px;line-height:1.5">'+t('depo')+'</div><p class="s">'+t('keep')+'</p><button class="ghost" id="oth" style="font-size:12px">'+t('other')+'</button>';
+ '<p class="s">'+t('keep')+'</p><button class="ghost" id="oth" style="font-size:12px">'+t('other')+'</button>';
  if($('chg'))$('chg').onclick=()=>{STEP='slot';DAY=a.date;TIME='';draw()};
  if($('rep'))$('rep').onclick=()=>{STEP='issue';ISSUE=true;PROBS=[{where:0,text:'',ph:[]}];draw()};
  if($('ics'))$('ics').onclick=()=>ics(a);
