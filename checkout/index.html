@@ -75,9 +75,9 @@ const T={
  office:['Erasmus Life office · {o}','Oficina Erasmus Life · {o}'],
  before:['Before you come','Antes de venir'],
  b1:['Leave your room empty and clean','Deja tu habitación vacía y limpia'],b2:['Take out your trash','Saca tu basura'],b3:['Bring every key you received','Trae todas las llaves que recibiste'],
- cal:['Add to my calendar','Añadir a mi calendario'],change:['Change my time','Cambiar mi hora'],report:['Report a problem','Avisar de un problema'],
+ cal:['Add to my calendar','Añadir a mi calendario'],change:['Change my time','Cambiar mi hora'],report:['Report another problem','Avisar de otro problema'],
  noChange:['To change your time now, write to us on WhatsApp {wa}.','Para cambiar tu hora ahora, escríbenos por WhatsApp {wa}.'],
- reported:['Problem reported:','Problema reportado:'],
+ reported:['Problems reported:','Problemas reportados:'],prob:['Problem','Problema'],remove:['Remove','Quitar'],more:['+ Add another problem','+ Añadir otro problema'],
  keep:['Keep this page: it shows your booking. Your utilities settlement and deposit refund come after the last bills arrive (within 2 months).','Guarda esta página: muestra tu reserva. La liquidación de gastos y la devolución de la fianza llegan cuando tengamos las últimas facturas (en 2 meses como máximo).'],
  other:['Not you? Use another passport / ID','¿No eres tú? Usa otro pasaporte / DNI'],
  net:['Connection problem, please try again.','Problema de conexión, inténtalo de nuevo.'],
@@ -90,7 +90,7 @@ let L=(()=>{try{return localStorage.getItem('elv_lang')}catch(e){}})()||((naviga
 const t=(k,v)=>{let s=T[k][L==='es'?1:0];if(v)Object.keys(v).forEach(x=>{s=s.split('{'+x+'}').join(v[x])});return s};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
-let S=null,STEP='id',FLATS=null,DAY='',TIME='',ISSUE=false,PH=[],ERR='',BUSY=false,WHERE=0;
+let S=null,STEP='id',FLATS=null,DAY='',TIME='',ISSUE=false,ERR='';
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 function api(fn,args){return fetch(API,{method:'POST',body:JSON.stringify({action:'checkout',fn:fn,args:args})}).then(r=>{if(!r.ok)throw new Error(t('net'));return r.json()}).then(r=>{if(!r||!r.ok)throw new Error((r&&r.error)||t('net'));return r.result})}
 const dLong=d=>{const p=d.split('-'),w=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay();return T.dow[L==='es'?1:0][w]+' '+(+p[2])+' '+T.mon[L==='es'?1:0][+p[1]-1]};
@@ -127,23 +127,31 @@ function draw(){bars();const m=$('main');const err=ERR?'<p class="err">'+esc(ERR
   m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TIME=b.dataset.t;ERR='';draw()});
   if($('bk'))$('bk').onclick=()=>{STEP='done';ERR='';draw()};
   $('go').onclick=async()=>{if(!TIME){ERR=t('chooseT');return draw()}$('go').disabled=true;$('go').textContent=t('sending');
-   try{S=await api('coBook',[S.token,DAY,TIME]);ERR='';STEP=S.appt&&S.appt.issue?'done':'issue';draw()}catch(e){ERR=e.message;try{S=await api('coSession',[S.token])}catch(x){}TIME='';draw()}};
+   try{S=await api('coBook',[S.token,DAY,TIME]);ERR='';STEP=S.appt&&(S.appt.issues||[]).length?'done':'issue';draw()}catch(e){ERR=e.message;try{S=await api('coSession',[S.token])}catch(x){}TIME='';draw()}};
   return}
  if(STEP==='issue'){
+  const W=T.W[L==='es'?1:0];
   m.innerHTML='<h2>'+t('pbH')+'</h2><p class="m">'+t('pbI')+'</p><div class="warn">'+t('pbW')+'</div>'+
   '<div class="two"><button id="no" class="'+(ISSUE?'':'on')+'">'+t('no')+'</button><button id="yes" class="'+(ISSUE?'on':'')+'">'+t('yes')+'</button></div>'+
-  (ISSUE?'<label>'+t('where')+'<select id="wh">'+T.W[L==='es'?1:0].map((w,i)=>'<option value="'+i+'"'+(i===WHERE?' selected':'')+'>'+w+'</option>').join('')+'</select></label>'+
-   '<label>'+t('what')+'<textarea id="tx" rows="4"></textarea></label><div style="font-size:13px;font-weight:600">'+t('photos')+' <span class="s" style="font-weight:400">'+t('opt')+'</span></div>'+
-   '<div class="ph">'+PH.map((p,i)=>'<div style="background-image:url('+p.dataUrl+')"><button data-x="'+i+'" aria-label="remove">✕</button></div>').join('')+(PH.length<5?'<label>'+t('add')+'<input type="file" id="pf" accept="image/*" multiple></label>':'')+'</div>':'')+
+  (ISSUE?PROBS.map((p,n)=>'<div class="card" style="display:grid;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--deep)">'+t('prob')+' '+(n+1)+'</b>'+(PROBS.length>1?'<button class="ghost" data-del="'+n+'" style="min-height:32px">'+t('remove')+'</button>':'')+'</div>'+
+   '<label>'+t('where')+'<select data-wh="'+n+'">'+W.map((w,i)=>'<option value="'+i+'"'+(i===p.where?' selected':'')+'>'+w+'</option>').join('')+'</select></label>'+
+   '<label>'+t('what')+'<textarea data-tx="'+n+'" rows="3"></textarea></label><div style="font-size:13px;font-weight:600">'+t('photos')+' <span class="s" style="font-weight:400">'+t('opt')+'</span></div>'+
+   '<div class="ph">'+p.ph.map((f,i)=>'<div style="background-image:url('+f.dataUrl+')"><button data-x="'+n+'-'+i+'" aria-label="remove">✕</button></div>').join('')+(p.ph.length<5?'<label>'+t('add')+'<input type="file" data-pf="'+n+'" accept="image/*" multiple></label>':'')+'</div></div>').join('')+
+   (PROBS.length<5?'<button class="out" id="more">'+t('more')+'</button>':''):'')+
   err+'<button class="btn" id="go">'+(ISSUE?t('send'):t('confirm'))+'</button><button class="ghost" id="bk">'+t('back')+'</button>';
-  const keep=()=>{if($('tx'))TX=$('tx').value;if($('wh'))WHERE=+$('wh').value};if($('tx'))$('tx').value=TX;
-  $('no').onclick=()=>{keep();ISSUE=false;ERR='';draw()};$('yes').onclick=()=>{ISSUE=true;ERR='';draw()};
-  $('bk').onclick=()=>{keep();STEP='slot';ERR='';draw()};
-  m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{keep();PH.splice(+b.dataset.x,1);draw()});
-  if($('pf'))$('pf').onchange=async e=>{keep();const fs=[...e.target.files].slice(0,5-PH.length);for(const f of fs){try{PH.push({name:f.name,dataUrl:await shrink(f)})}catch(x){}}draw()};
-  $('go').onclick=async()=>{keep();if(!ISSUE){STEP='done';ERR='';return draw()}
-   if(!TX.trim()){ERR=t('desc');return draw()}$('go').disabled=true;$('go').textContent=t('sending');
-   try{S=await api('coReport',[S.token,T.W[0][WHERE],TX.trim(),PH]);PH=[];TX='';ISSUE=false;ERR='';STEP='done';draw()}catch(e){ERR=e.message;draw()}};
+  m.querySelectorAll('[data-tx]').forEach(x=>{const n=+x.dataset.tx;x.value=PROBS[n].text;x.oninput=()=>{PROBS[n].text=x.value}});
+  m.querySelectorAll('[data-wh]').forEach(x=>{x.onchange=()=>{PROBS[+x.dataset.wh].where=+x.value}});
+  m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{PROBS.splice(+b.dataset.del,1);draw()});
+  m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const [n,i]=b.dataset.x.split('-').map(Number);PROBS[n].ph.splice(i,1);draw()});
+  m.querySelectorAll('[data-pf]').forEach(x=>x.onchange=async e=>{const p=PROBS[+x.dataset.pf];const fs=[...e.target.files].slice(0,5-p.ph.length);for(const f of fs){try{p.ph.push({name:f.name,dataUrl:await shrink(f)})}catch(z){}}draw()});
+  if($('more'))$('more').onclick=()=>{PROBS.push({where:1,text:'',ph:[]});draw()};
+  $('no').onclick=()=>{ISSUE=false;ERR='';draw()};$('yes').onclick=()=>{ISSUE=true;ERR='';if(!PROBS.length)PROBS=[{where:0,text:'',ph:[]}];draw()};
+  $('bk').onclick=()=>{STEP=S.appt?'done':'slot';ERR='';draw()};
+  $('go').onclick=async()=>{if(!ISSUE){STEP='done';ERR='';return draw()}
+   const todo=PROBS.filter(p=>p.text.trim()||p.ph.length);if(!todo.length||todo.some(p=>!p.text.trim())){ERR=t('desc');return draw()}
+   const g=$('go');g.disabled=true;
+   try{for(let k=0;k<todo.length;k++){g.textContent=t('sending')+' '+(k+1)+'/'+todo.length;const p=todo[k];S=await api('coReport',[S.token,T.W[0][p.where],p.text.trim(),p.ph]);PROBS.splice(PROBS.indexOf(p),1)}
+    PROBS=[{where:0,text:'',ph:[]}];ISSUE=false;ERR='';STEP='done';draw()}catch(e){ERR=e.message;draw()}};
   return}
  // done
  const done=a&&a.status==='DONE';
@@ -151,17 +159,18 @@ function draw(){bars();const m=$('main');const err=ERR?'<p class="err">'+esc(ERR
  '<h2>'+(done?t('doneK'):t('doneH'))+'</h2>'+head+
  (a&&!done?'<div class="card" style="font-size:16px"><b>'+dLong(a.date)+' · '+esc(a.time)+'</b><div class="m">'+t('office',{o:esc(S.office)})+'</div></div>'+
   '<div><b>'+t('before')+'</b><ul><li>'+t('b1')+'</li><li>'+t('b2')+'</li><li>'+t('b3')+'</li></ul></div>'+
-  (a.issue?'<div class="card"><b>'+t('reported')+'</b><div class="m" style="white-space:pre-wrap">'+esc(a.issue.replace(/^\[[^\]]*\]\s*/gm,''))+'</div></div>':'')+
+  ((a.issues||[]).length?'<div class="card"><b>'+t('reported')+'</b>'+a.issues.map(i=>'<div class="m" style="white-space:pre-wrap">• '+esc(whereLabel(i.where))+': '+esc(i.text)+(i.photos?' ('+i.photos+' photo'+(i.photos>1?'s':'')+')':'')+'</div>').join('')+'</div>':'')+
   '<button class="out" id="ics">'+t('cal')+'</button>'+
   (a.canChange?'<button class="ghost" id="chg">'+t('change')+'</button>':'<p class="s">'+t('noChange',{wa:'+34 695 01 48 94'})+'</p>')+
   '<button class="ghost" id="rep">'+t('report')+'</button>':'')+
  '<p class="s">'+t('keep')+'</p><button class="ghost" id="oth" style="font-size:12px">'+t('other')+'</button>';
  if($('chg'))$('chg').onclick=()=>{STEP='slot';DAY=a.date;TIME='';draw()};
- if($('rep'))$('rep').onclick=()=>{STEP='issue';ISSUE=true;draw()};
+ if($('rep'))$('rep').onclick=()=>{STEP='issue';ISSUE=true;PROBS=[{where:0,text:'',ph:[]}];draw()};
  if($('ics'))$('ics').onclick=()=>ics(a);
  $('oth').onclick=()=>{store('elv_co',null);S=null;STEP='id';ERR='';IDV='';loadFlats()};
 }
-let TX='',FLV='',IDV='';
+let FLV='',IDV='',PROBS=[{where:0,text:'',ph:[]}];
+function whereLabel(w){const i=T.W[0].indexOf(w);return i<0?w:T.W[L==='es'?1:0][i]}
 function dayOff(d){return !d.times.some(x=>x.left>0&&!x.past)}
 function afterSession(){ERR='';const a=S.appt;STEP=a?'done':'slot';TIME='';DAY=a?a.date:'';draw()}
 function shrink(file){return new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.8))};img.onerror=ko;img.src=u})}
