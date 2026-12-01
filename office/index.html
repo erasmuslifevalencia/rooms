@@ -86,8 +86,12 @@ nav{padding-top:14px}nav button.on{background:var(--plum);color:#fff}
 .wapb{padding:12px 14px;display:grid;gap:10px}
 .wago{font:inherit;font-weight:700;font-size:13px;border-radius:9px;padding:8px 14px;cursor:pointer;border:1px solid #128c4a;background:#128c4a;color:#fff;display:inline-flex;gap:6px;align-items:center}.wago svg{width:14px;height:14px;fill:#fff}.wago[disabled]{opacity:.5}
 .watxt{max-width:none;background:#eefaf1;border-color:#dff3e5}
-.co-tbl td.w{white-space:normal;min-width:180px}.co-day{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.co-day button{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 8px;cursor:pointer;color:var(--ink)}.co-day button.on{background:var(--plum);border-color:var(--plum);color:#fff}.co-day button i{font-style:normal;opacity:.7;margin-left:3px}
-.co-h{font:700 18px/1.2 "Josefin Sans",Inter,sans-serif;color:var(--deep);margin:18px 0 8px}.co-ph{display:inline-block;margin-right:6px;font-size:12px;font-weight:600;color:var(--plum)}
+.co-sum{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 10px}.co-sum b{color:var(--deep)}.co-rl{margin-left:auto;padding:4px 10px}
+.co-v{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}.co-v button{font:inherit;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--muted);cursor:pointer;margin-bottom:-1px}.co-v button.on{color:var(--plum);border-bottom-color:var(--plum)}.co-v .n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px}
+.co-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.co-nav select{min-width:200px}
+.co-list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}.co-row{display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--line)}.co-row:first-child{border-top:0}.co-row.ok{opacity:.55}
+.co-t{width:44px;color:var(--deep)}.co-m{flex:1;min-width:0;display:grid}.co-m span{color:var(--muted);font-size:13px}.co-m a{color:var(--plum)}
+.co-tbl td{white-space:normal}.co-s{font-size:12px;color:var(--muted);font-weight:400}.co-w{color:var(--warn)}
 @media(max-width:640px){.kgrid{grid-template-columns:1fr 1fr}header.top img{height:40px}header.top .ht{font-size:19px}header.top .u{margin-left:0}}
 </style><script>
 /* ---- GitHub copy: token + google.script.run shim ---- */
@@ -438,57 +442,57 @@ async function create(mode){const f={flatId:$('nf').value,room:$('nr').value,fro
   toast(r.status+' · '+(r.note||'').replace(/^\[[^\]]*\]\s*/,''),bad);await load();TAB=bad?'all':'todo';render()}
  catch(e){toast(e,true);bs.forEach(b=>b.disabled=false)}}
 /* ---------- Check-outs tab (server: Checkout.gs) ---------- */
-let CO=null,CODAY='',COF='all',COLOAD=false;
+let CO=null,CODAY='',COV='today',COLOAD=false,COBK='',COF='all';
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const mlab=m=>['January','February','March','April','May','June','July','August','September','October','November','December'][+m.slice(5,7)-1]+' '+m.slice(0,4);
 const dlab=d=>{const p=d.split('-');return DOW[new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()]+' '+p[2]+'/'+p[1]};
 async function coLoad(){COLOAD=true;try{CO=await call('officeCheckouts')}catch(e){toast(e,true)}COLOAD=false;if(TAB==='checkout')render()}
 function coWa(x){const first=String(x.name||'').split(/s+/)[0]||'';const num=String(x.phone||'').replace(/[^0-9]/g,'');
- const t='Hi '+first+'! Your contract at '+x.flatName+' ends on 30/01. Please book the time you return your keys at the office (before '+CO.cfg.deadline+'): '+CO.pageUrl+'\n\nHola '+first+', tu contrato en '+x.flatName+' termina el 30/01. Reserva la hora para devolver las llaves en la oficina (antes del sábado 30/01 a las 12:00): '+CO.pageUrl+'\n\nErasmus Life Valencia';
+ const t='Hi '+first+'! Your contract at '+x.flatName+' ends on 30/01. Please book the time you return your keys at the office by Wednesday 20/01 at the latest (keys back before '+CO.cfg.deadline+'): '+CO.pageUrl+'\n\nHola '+first+', tu contrato en '+x.flatName+' termina el 30/01. Reserva como muy tarde el miércoles 20/01 la hora para devolver las llaves en la oficina (llaves antes del sábado 30/01 a las 12:00): '+CO.pageUrl+'\n\nErasmus Life Valencia';
  return num.length>=8?'https://wa.me/'+num+'?text='+encodeURIComponent(t):''}
 function renderCheckouts(){const m=$('main');if(!CO){m.innerHTML='<p class="empty">Loading check-outs…</p>';if(!COLOAD)coLoad();return}
- const L=CO.leaving,booked=L.filter(x=>x.appt),done=L.filter(x=>x.appt&&x.appt.status==='DONE'),PB=[].concat(...L.filter(x=>x.appt).map(x=>(x.appt.issues||[]).map(i=>({x,i})))),open=PB.filter(p=>p.i.status==='OPEN');
- const by={};L.forEach(x=>{(by[x.flatId]=by[x.flatId]||[]).push(x)});
- let rows=Object.keys(by).map(id=>{const xs=by[id],st=CO.staying.filter(y=>y.flatId===id),ar=CO.arriving.filter(y=>y.flatId===id);
-  const bk=xs.filter(x=>x.appt),last=bk.length===xs.length?bk.map(x=>x.appt.date+' '+x.appt.time).sort().pop():'';
-  const relet=xs.filter(x=>ar.some(a=>a.room===x.room)).map(x=>'R'+x.room);
-  return {id,name:(CO.flats[id]||{}).name||id,order:(CO.flats[id]||{}).order||0,out:xs.length,bk:bk.length,keys:xs.filter(x=>x.appt&&x.appt.status==='DONE').length,stay:st.length,stayRooms:st.map(y=>'R'+y.room),ar:ar.length,relet,last,
-   rooms:xs.map(x=>'R'+x.room)}});
- if(COF==='full')rows=rows.filter(r=>!r.stay);if(COF==='partial')rows=rows.filter(r=>r.stay);
- rows.sort((a,b)=>(a.last||'9')<(b.last||'9')?-1:(a.last||'9')>(b.last||'9')?1:a.order-b.order);
+ const L=CO.leaving,booked=L.filter(x=>x.appt),done=L.filter(x=>x.appt&&x.appt.status==='DONE'),none=L.filter(x=>!x.appt).sort((a,b)=>a.flatName.localeCompare(b.flatName)||a.room-b.room);
+ const PB=[].concat(...booked.map(x=>(x.appt.issues||[]).map(i=>({x,i})))),open=PB.filter(p=>p.i.status==='OPEN');
  const days=[...new Set(CO.slots.map(s=>s[0]))];if(!CODAY)CODAY=days.includes(CO.today)?CO.today:(days.find(d=>d>=CO.today)||days[0]||CO.today);
- const dayList=booked.filter(x=>x.appt.date===CODAY).sort((a,b)=>a.appt.time<b.appt.time?-1:1);
- const cnt=d=>booked.filter(x=>x.appt.date===d).length;
- const none=L.filter(x=>!x.appt).sort((a,b)=>a.flatName.localeCompare(b.flatName)||a.room-b.room);
- const slotOpts=d=>CO.slots.filter(s=>s[0]===d).map(s=>'<option value="'+s[1]+'">'+s[1]+' · '+Math.max(0,s[2]-s[3])+' free</option>').join('');
- const dayOpts=days.map(d=>'<option value="'+d+'">'+dlab(d)+'</option>').join('');
- m.innerHTML='<div class="kgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'+
-  [['Leaving',L.length],['Slot booked',booked.length],['No slot yet',L.length-booked.length],['Keys returned',done.length],['Problems to check',open.length]].map(([l,v])=>'<div class="k"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>').join('')+'</div>'+
-  '<div class="tools">'+[['all','All flats'],['full','Fully free'],['partial','Partly free']].map(([k,t])=>'<button class="a'+(COF===k?' p':'')+'" data-cof="'+k+'">'+t+'</button>').join('')+'<button class="a" id="coref">↻ Reload</button><span class="meta">Contracts ending '+esc(mlab(CO.cfg.lastMonth))+' · student page: <a href="'+esc(CO.pageUrl)+'" target="_blank">'+esc(CO.pageUrl.replace('https://',''))+'</a></span></div>'+
-  '<div class="grid"><table class="co-tbl"><thead><tr><th>Flat</th><th>Leaving</th><th>Staying</th><th>Slots / keys</th><th>Leaving rooms free on</th><th>Whole flat</th><th>Arrivals '+esc(mlab(CO.cfg.next))+'</th><th>Cleaning</th></tr></thead><tbody>'+
-  rows.map(r=>{const whole=r.stay?['Partly free','CONTRACT']:r.bk<r.out?['Pending','']:['Fully free','CONFIRMED'];
-   return '<tr><td class="fl">'+esc(r.name)+'</td><td>'+r.out+' <span class="meta" style="display:inline">('+r.rooms.join(', ')+')</span></td><td>'+(r.stay?r.stay+' until Jun <span class="meta" style="display:inline">('+r.stayRooms.join(', ')+')</span>':'—')+'</td><td>'+r.bk+' / '+r.keys+'</td>'+
-   '<td style="font-weight:600;color:'+(r.last?'var(--ink)':'var(--warn)')+'">'+(r.last?dlab(r.last.slice(0,10))+' · '+r.last.slice(11):'incomplete')+'</td><td><span class="st '+whole[1]+'">'+whole[0]+'</span></td><td>'+(r.ar||'—')+'</td>'+
-   '<td class="w"><span class="st '+(r.relet.length?'REQUEST':'')+'">'+(r.relet.length?'Priority 1':'Normal')+'</span> '+(r.stay?'Rooms '+r.rooms.join(', ')+' + common':'Whole flat')+(r.relet.length?' · re-let: '+r.relet.join(', '):'')+'</td></tr>'}).join('')+
-  '</tbody></table></div><p class="meta" style="margin:6px 0 0">“Leaving rooms free on” = last key return booked in the flat (“incomplete” until every leaving tenant has a slot). Flats with tenants staying are only partly free: clean the leaving rooms + common areas. Priority 1 = a leaving room is re-let from '+esc(mlab(CO.cfg.next))+'.</p>'+
-  '<div class="co-h">Key returns</div><div class="co-day">'+days.map(d=>'<button data-cod="'+d+'" class="'+(d===CODAY?'on':'')+'">'+dlab(d)+(cnt(d)?'<i>'+cnt(d)+'</i>':'')+'</button>').join('')+'</div>'+
-  (dayList.length?dayList.map(x=>{const a=x.appt,ok=a.status==='DONE';return '<div class="card"><div><div class="top"><b class="nm">'+esc(a.time)+' · '+esc(x.name)+'</b>'+(ok?'<span class="st CONFIRMED">KEYS RETURNED</span>':'')+((a.issues||[]).length?'<span class="st REQUEST">'+a.issues.length+' PROBLEM'+(a.issues.length>1?'S':'')+' REPORTED</span>':'')+'</div><div class="meta"><span>'+esc(x.flatName)+' · R'+esc(x.room)+'</span>'+(ok?'<span>by '+esc(a.keysBy)+' · '+esc(a.keysAt)+'</span>':'<span>booked by '+esc(a.bookedBy)+'</span>')+'</div></div>'+
-   '<div class="acts"><button class="a'+(ok?'':' g')+'" data-cok="'+esc(x.tenantId)+'" data-v="'+(ok?0:1)+'">'+(ok?'Undo':'Keys returned')+'</button></div></div>'}).join(''):'<p class="empty">No key return booked on '+dlab(CODAY)+'.</p>')+
-  '<div class="co-h">Problems reported by students</div>'+
-  (PB.length?PB.slice().sort((p,q)=>(p.i.status==='OPEN'?0:1)-(q.i.status==='OPEN'?0:1)).map(({x,i})=>{const a=x.appt,o=i.status==='OPEN';
-   return '<div class="card" style="'+(o?'':'opacity:.6')+'"><div><div class="top"><b class="nm">'+esc(x.name)+'</b><span class="st">'+esc(i.where)+'</span><span class="st '+(o?'REQUEST':'CONFIRMED')+'">'+(o?'TO CHECK':i.status==='INCIDENT'?'INCIDENT CREATED':'SEEN')+'</span></div><div class="meta"><span>'+esc(x.flatName)+' · R'+esc(x.room)+'</span><span>key return '+dlab(a.date)+' '+esc(a.time)+'</span>'+(i.at?'<span>reported '+esc(i.at)+'</span>':'')+'</div>'+
-   '<div style="white-space:pre-wrap;margin-top:4px">'+esc(i.text)+'</div>'+((i.photos||[]).length?'<div style="margin-top:4px">'+i.photos.map((u,k)=>'<a class="co-ph" href="'+esc(u)+'" target="_blank">Photo '+(k+1)+'</a>').join('')+'</div>':'')+'</div>'+
-   (o?'<div class="acts"><button class="a p" data-coi="'+esc(a.id)+'" data-iss="'+esc(i.id)+'" data-act="incident">Create incident</button><button class="a" data-coi="'+esc(a.id)+'" data-iss="'+esc(i.id)+'" data-act="seen">Seen, nothing to do</button></div>':'<div></div>')+'</div>'}).join(''):'<p class="empty">Nothing reported.</p>')+
-  '<div class="co-h">No slot yet · to remind ('+none.length+')</div>'+
-  (none.length?none.map(x=>{const wa=coWa(x);return '<div class="card"><div><div class="top"><b class="nm">'+esc(x.name)+'</b>'+(x.noId?'<span class="st REJECTED">NO ID NUMBER: cannot use the page</span>':'')+'</div><div class="meta"><span>'+esc(x.flatName)+' · R'+esc(x.room)+'</span><span>'+esc(x.phone||'no phone')+'</span></div>'+
-   '<div class="rb"><select data-cbd="'+esc(x.tenantId)+'">'+dayOpts+'</select><select data-cbt="'+esc(x.tenantId)+'"></select><button class="a" data-cob="'+esc(x.tenantId)+'">Book for the student</button></div></div>'+
-   '<div class="acts">'+(wa?'<a class="wab" href="'+esc(wa)+'" target="_blank"><span class="waic">'+WA_ICON+'</span>Reminder</a>':'')+'<button class="a" data-cok="'+esc(x.tenantId)+'" data-v="1">Keys returned</button></div></div>'}).join(''):'<p class="empty">Everyone has a slot.</p>');
- m.querySelectorAll('[data-cof]').forEach(b=>b.onclick=()=>{COF=b.dataset.cof;render()});
- m.querySelectorAll('[data-cod]').forEach(b=>b.onclick=()=>{CODAY=b.dataset.cod;render()});
+ const room=x=>esc(x.flatName)+' · R'+esc(x.room);
+ const views=[['today','Key returns'],['flats','Flats'],['problems','Problems',open.length],['remind','To remind',none.length]];
+ let h='<p class="meta co-sum"><b>'+L.length+'</b> leaving ('+esc(mlab(CO.cfg.lastMonth))+') · <b>'+booked.length+'</b> with a slot · <b>'+done.length+'</b> keys returned · <a href="'+esc(CO.pageUrl)+'" target="_blank">student page ↗</a><button class="a co-rl" id="coref">↻</button></p>'+
+  '<div class="co-v">'+views.map(([k,t,c])=>'<button data-cov="'+k+'" class="'+(COV===k?'on':'')+'">'+t+(c?' <span class="n">'+c+'</span>':'')+'</button>').join('')+'</div>';
+ if(COV==='today'){const di=days.indexOf(CODAY),list=booked.filter(x=>x.appt.date===CODAY).sort((a,b)=>a.appt.time<b.appt.time?-1:1);
+  h+='<div class="co-nav"><button class="a" data-cod="'+(days[di-1]||'')+'"'+(di>0?'':' disabled')+'>◀</button><select id="coday">'+days.map(d=>'<option value="'+d+'"'+(d===CODAY?' selected':'')+'>'+dlab(d)+' · '+booked.filter(x=>x.appt.date===d).length+' booked</option>').join('')+'</select><button class="a" data-cod="'+(days[di+1]||'')+'"'+(di<days.length-1?'':' disabled')+'>▶</button></div>'+
+  (list.length?'<div class="co-list">'+list.map(x=>{const a=x.appt,ok=a.status==='DONE',n=(a.issues||[]).length;
+   return '<div class="co-row'+(ok?' ok':'')+'"><b class="co-t">'+esc(a.time)+'</b><div class="co-m"><b>'+esc(x.name)+'</b><span>'+room(x)+(n?' · <a href="#" data-cov="problems">'+n+' problem'+(n>1?'s':'')+'</a>':'')+(ok?' · returned '+esc(a.keysAt.slice(11))+' ('+esc(a.keysBy)+')':'')+'</span></div>'+
+   '<button class="a'+(ok?'':' g')+'" data-cok="'+esc(x.tenantId)+'" data-v="'+(ok?0:1)+'">'+(ok?'Undo':'Keys returned')+'</button></div>'}).join('')+'</div>':'<p class="empty">No key return on '+dlab(CODAY)+'.</p>')}
+ if(COV==='flats'){const by={};L.forEach(x=>{(by[x.flatId]=by[x.flatId]||[]).push(x)});
+  let rows=Object.keys(by).map(id=>{const xs=by[id],st=CO.staying.filter(y=>y.flatId===id),ar=CO.arriving.filter(y=>y.flatId===id),bk=xs.filter(x=>x.appt);
+   return {name:(CO.flats[id]||{}).name||id,order:(CO.flats[id]||{}).order||0,xs,bk:bk.length,keys:xs.filter(x=>x.appt&&x.appt.status==='DONE').length,stay:st,
+    last:bk.length===xs.length?bk.map(x=>x.appt.date+' '+x.appt.time).sort().pop():'',relet:xs.filter(x=>ar.some(a=>a.room===x.room)).map(x=>'R'+x.room)}});
+  if(COF==='full')rows=rows.filter(r=>!r.stay.length);if(COF==='partial')rows=rows.filter(r=>r.stay.length);
+  rows.sort((a,b)=>(a.last||'9')<(b.last||'9')?-1:(a.last||'9')>(b.last||'9')?1:a.order-b.order);
+  h+='<div class="co-nav"><select id="cof"><option value="all">All flats</option><option value="full"'+(COF==='full'?' selected':'')+'>Whole flat empties</option><option value="partial"'+(COF==='partial'?' selected':'')+'>Someone stays</option></select><span class="meta">Sorted by the day the leaving rooms are free · <span class="st REQUEST">re-let</span> = new tenant on '+esc(mlab(CO.cfg.next).replace(/ \d+$/,''))+' 1st: clean first</span></div>'+
+  '<div class="grid"><table class="co-tbl"><thead><tr><th>Flat</th><th>Rooms leaving</th><th>Slots</th><th>Free from</th><th>To clean</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr><td class="fl">'+esc(r.name)+(r.stay.length?'<div class="co-s">'+r.stay.length+' stay until Jun ('+r.stay.map(y=>'R'+y.room).join(', ')+')</div>':'')+'</td>'+
+   '<td>'+r.xs.map(x=>'R'+x.room).join(', ')+'</td><td>'+r.bk+'/'+r.xs.length+(r.keys?' <span class="co-s" style="display:inline">· '+r.keys+' keys</span>':'')+'</td>'+
+   '<td'+(r.last?'':' class="co-w"')+'>'+(r.last?dlab(r.last.slice(0,10))+' '+r.last.slice(11):'waiting for slots')+'</td>'+
+   '<td>'+(r.stay.length?'leaving rooms + common':'whole flat')+(r.relet.length?' <span class="st REQUEST">re-let '+r.relet.join(', ')+'</span>':'')+'</td></tr>').join('')+'</tbody></table></div>'}
+ if(COV==='problems'){const ps=PB.slice().sort((p,q)=>(p.i.status==='OPEN'?0:1)-(q.i.status==='OPEN'?0:1));
+  h+=ps.length?'<div class="co-list">'+ps.map(({x,i})=>{const a=x.appt,o=i.status==='OPEN';
+   return '<div class="co-row'+(o?'':' ok')+'"><div class="co-m"><b>'+esc(i.where)+' — '+esc(i.text)+'</b><span>'+esc(x.name)+' · '+room(x)+' · keys '+dlab(a.date)+' '+esc(a.time)+((i.photos||[]).length?' · '+i.photos.map((u,k)=>'<a href="'+esc(u)+'" target="_blank">photo '+(k+1)+'</a>').join(' '):'')+'</span></div>'+
+   (o?'<button class="a p" data-coi="'+esc(a.id)+'" data-iss="'+esc(i.id)+'" data-act="incident">Create incident</button><button class="a" data-coi="'+esc(a.id)+'" data-iss="'+esc(i.id)+'" data-act="seen">Seen</button>':'<span class="meta">'+(i.status==='INCIDENT'?'incident created':'seen')+'</span>')+'</div>'}).join('')+'</div>':'<p class="empty">Nothing reported.</p>'}
+ if(COV==='remind'){h+=none.length?'<p class="meta" style="margin:0 0 8px">The WhatsApp button opens the chat with the message ready: you press Send.</p><div class="co-list">'+none.map(x=>{const wa=coWa(x),bk=COBK===x.tenantId;
+   return '<div class="co-row"><div class="co-m"><b>'+esc(x.name)+(x.noId?' <span class="st REJECTED">no ID number</span>':'')+'</b><span>'+room(x)+(x.phone?'':' · no phone')+'</span></div>'+
+   (bk?'<select data-cbd="'+esc(x.tenantId)+'">'+days.map(d=>'<option value="'+d+'"'+(d===CODAY?' selected':'')+'>'+dlab(d)+'</option>').join('')+'</select><select data-cbt="'+esc(x.tenantId)+'"></select><button class="a g" data-cob="'+esc(x.tenantId)+'">Book</button><button class="a" data-cok="'+esc(x.tenantId)+'" data-v="1" title="Student came without a slot">Keys now</button><button class="a" data-cbx="">✕</button>':
+   (wa?'<a class="wab" href="'+esc(wa)+'" target="_blank"><span class="waic">'+WA_ICON+'</span>Remind</a>':'')+'<button class="a" data-cbx="'+esc(x.tenantId)+'">Book…</button>')+'</div>'}).join('')+'</div>':'<p class="empty">Everyone has a slot.</p>'}
+ m.innerHTML=h;
+ m.querySelectorAll('[data-cov]').forEach(b=>b.onclick=e=>{e.preventDefault();COV=b.dataset.cov;render()});
+ m.querySelectorAll('[data-cod]').forEach(b=>b.onclick=()=>{if(b.dataset.cod){CODAY=b.dataset.cod;render()}});
+ if($('coday'))$('coday').onchange=e=>{CODAY=e.target.value;render()};
+ if($('cof'))$('cof').onchange=e=>{COF=e.target.value;render()};
  $('coref').onclick=()=>{CO=null;render()};
- const fillT=id=>{const d=m.querySelector('[data-cbd="'+id+'"]'),t=m.querySelector('[data-cbt="'+id+'"]');if(d&&t)t.innerHTML=slotOpts(d.value)};
- m.querySelectorAll('[data-cbd]').forEach(d=>{const id=d.dataset.cbd;if(days.includes(CODAY))d.value=CODAY;fillT(id);d.onchange=()=>fillT(id)});
- const run=async(b,fn,...a)=>{b.disabled=true;try{CO=await call(fn,...a);toast('Saved ✓')}catch(e){toast(e,true)}render()};
+ m.querySelectorAll('[data-cbx]').forEach(b=>b.onclick=()=>{COBK=b.dataset.cbx;render()});
+ const slotOpts=d=>CO.slots.filter(s=>s[0]===d).map(s=>'<option value="'+s[1]+'">'+s[1]+(s[3]>=s[2]?' (full)':'')+'</option>').join('');
+ m.querySelectorAll('[data-cbd]').forEach(d=>{const t=m.querySelector('[data-cbt="'+d.dataset.cbd+'"]');t.innerHTML=slotOpts(d.value);d.onchange=()=>{t.innerHTML=slotOpts(d.value)}});
+ const run=async(b,fn,...a)=>{b.disabled=true;try{CO=await call(fn,...a);COBK='';toast('Saved ✓')}catch(e){toast(e,true)}render()};
  m.querySelectorAll('[data-cob]').forEach(b=>b.onclick=()=>{const id=b.dataset.cob;run(b,'officeCheckoutBook',id,m.querySelector('[data-cbd="'+id+'"]').value,m.querySelector('[data-cbt="'+id+'"]').value)});
  m.querySelectorAll('[data-cok]').forEach(b=>b.onclick=()=>run(b,'officeCheckoutKeys',b.dataset.cok,b.dataset.v==='1'));
  m.querySelectorAll('[data-coi]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='incident'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? Click again';return}run(b,'officeCheckoutIssue',b.dataset.coi,b.dataset.iss,b.dataset.act)});}
