@@ -90,6 +90,7 @@ nav{padding-top:14px}nav button.on{background:var(--plum);color:#fff}
 .co-v{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}.co-v button{font:inherit;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--muted);cursor:pointer;margin-bottom:-1px}.co-v button.on{color:var(--plum);border-bottom-color:var(--plum)}.co-v .n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px}
 .co-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.co-nav select{min-width:200px}
 .co-list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}.co-row{display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--line)}.co-row:first-child{border-top:0}.co-row.ok{opacity:.55}
+.co-dh{display:flex;gap:10px;align-items:baseline;margin:14px 0 6px}.co-dh:first-child{margin-top:0}.co-dh b{color:var(--deep);font:700 16px/1.2 "Josefin Sans",Inter,sans-serif}.co-dh span{color:var(--muted);font-size:13px}.co-dh.past{opacity:.6}
 .co-t{width:44px;color:var(--deep)}.co-m{flex:1;min-width:0;display:grid}.co-m span{color:var(--muted);font-size:13px}.co-m a{color:var(--plum)}
 .co-tbl td{white-space:normal}.co-s{font-size:12px;color:var(--muted);font-weight:400}.co-w{color:var(--warn)}
 @media(max-width:640px){.kgrid{grid-template-columns:1fr 1fr}header.top img{height:40px}header.top .ht{font-size:19px}header.top .u{margin-left:0}}
@@ -458,11 +459,12 @@ function renderCheckouts(){const m=$('main');if(!CO){m.innerHTML='<p class="empt
  const views=[['today','Key returns'],['flats','Flats'],['problems','Problems',open.length],['remind','To remind',none.length]];
  let h='<p class="meta co-sum"><b>'+L.length+'</b> leaving ('+esc(mlab(CO.cfg.lastMonth))+') · <b>'+booked.length+'</b> with a slot · <b>'+done.length+'</b> keys returned · <a href="'+esc(CO.pageUrl)+'" target="_blank">student page ↗</a><button class="a co-rl" id="coref">↻</button></p>'+
   '<div class="co-v">'+views.map(([k,t,c])=>'<button data-cov="'+k+'" class="'+(COV===k?'on':'')+'">'+t+(c?' <span class="n">'+c+'</span>':'')+'</button>').join('')+'</div>';
- if(COV==='today'){const di=days.indexOf(CODAY),list=booked.filter(x=>x.appt.date===CODAY).sort((a,b)=>a.appt.time<b.appt.time?-1:1);
-  h+='<div class="co-nav"><button class="a" data-cod="'+(days[di-1]||'')+'"'+(di>0?'':' disabled')+'>◀</button><select id="coday">'+days.map(d=>'<option value="'+d+'"'+(d===CODAY?' selected':'')+'>'+dlab(d)+' · '+booked.filter(x=>x.appt.date===d).length+' booked</option>').join('')+'</select><button class="a" data-cod="'+(days[di+1]||'')+'"'+(di<days.length-1?'':' disabled')+'>▶</button></div>'+
-  (list.length?'<div class="co-list">'+list.map(x=>{const a=x.appt,ok=a.status==='DONE',n=(a.issues||[]).length;
+ if(COV==='today'){const ds=[...new Set(booked.map(x=>x.appt.date))].sort(),row=x=>{const a=x.appt,ok=a.status==='DONE',n=(a.issues||[]).length;
    return '<div class="co-row'+(ok?' ok':'')+'"><b class="co-t">'+esc(a.time)+'</b><div class="co-m"><b>'+esc(x.name)+'</b><span>'+room(x)+(n?' · <a href="#" data-cov="problems">'+n+' problem'+(n>1?'s':'')+'</a>':'')+(ok?' · returned '+esc(a.keysAt.slice(11))+' ('+esc(a.keysBy)+')':'')+'</span></div>'+
-   '<button class="a'+(ok?'':' g')+'" data-cok="'+esc(x.tenantId)+'" data-v="'+(ok?0:1)+'">'+(ok?'Undo':'Keys returned')+'</button></div>'}).join('')+'</div>':'<p class="empty">No key return on '+dlab(CODAY)+'.</p>')}
+   '<button class="a'+(ok?'':' g')+'" data-cok="'+esc(x.tenantId)+'" data-v="'+(ok?0:1)+'">'+(ok?'Undo':'Keys returned')+'</button></div>'};
+  h+=ds.length?ds.map(d=>{const list=booked.filter(x=>x.appt.date===d).sort((a,b)=>a.appt.time<b.appt.time?-1:1),left=list.filter(x=>x.appt.status!=='DONE').length;
+   return '<div class="co-dh'+(d<CO.today&&!left?' past':'')+'"><b>'+(d===CO.today?'Today · ':'')+dlab(d)+'</b><span>'+list.length+' booked'+(left<list.length?' · '+(list.length-left)+' returned':'')+'</span></div><div class="co-list">'+list.map(row).join('')+'</div>'}).join(''):
+   '<p class="empty">No key return booked yet.'+(none.length?' <a href="#" data-cov="remind">'+none.length+' students still have to book</a>.':'')+'</p>'}
  if(COV==='flats'){const by={};L.forEach(x=>{(by[x.flatId]=by[x.flatId]||[]).push(x)});
   let rows=Object.keys(by).map(id=>{const xs=by[id],st=CO.staying.filter(y=>y.flatId===id),ar=CO.arriving.filter(y=>y.flatId===id),bk=xs.filter(x=>x.appt);
    return {name:(CO.flats[id]||{}).name||id,order:(CO.flats[id]||{}).order||0,xs,bk:bk.length,keys:xs.filter(x=>x.appt&&x.appt.status==='DONE').length,stay:st,
