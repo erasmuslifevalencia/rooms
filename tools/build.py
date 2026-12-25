@@ -8,6 +8,7 @@ def rep(s, a, b):
 s = src.replace('__WHATSAPP__', WA).replace('__BRAND__', BRAND)
 head_extra = ('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
   '<title>Rooms available in Valencia · Erasmus Life</title>'
+  '<link rel="canonical" href="https://www.erasmus-valencia.com/rooms/">'
   '<meta name="description" content="Student rooms in shared flats in Valencia, live availability. Request your room online.">'
   '<meta property="og:title" content="Rooms available in Valencia · Erasmus Life">'
   '<meta property="og:description" content="Student rooms in shared flats, live availability. Request your room online.">'
